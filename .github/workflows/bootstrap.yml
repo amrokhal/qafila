@@ -14,7 +14,6 @@ jobs:
           git config user.email "amrokhal@users.noreply.github.com"
           rm -rf /tmp/unz /tmp/proj && mkdir -p /tmp/unz /tmp/proj
           unzip -q qafila-app.zip -d /tmp/unz
-          find /tmp/unz -maxdepth 2 | head -50
           if [ -d /tmp/unz/app ]; then SRC=/tmp/unz/app; else SRC=/tmp/unz; fi
           cp -a "$SRC"/. /tmp/proj/
           rm -rf /tmp/proj/.dart_tool /tmp/proj/.flutter-plugins-dependencies
@@ -24,6 +23,15 @@ jobs:
           COUNT=$(find /tmp/proj -type f | wc -l)
           echo "FILE_COUNT=$COUNT"
           test "$COUNT" -eq 42
+          echo "===BEGIN ci.yml==="
+          cat /tmp/proj/.github/workflows/ci.yml
+          echo "===END ci.yml==="
+          echo "===BEGIN release.yml==="
+          cat /tmp/proj/.github/workflows/release.yml
+          echo "===END release.yml==="
+          echo "===BEGIN publish_release.sh==="
+          cat /tmp/proj/.github/scripts/publish_release.sh
+          echo "===END publish_release.sh==="
           chmod +x /tmp/proj/android/gradlew /tmp/proj/.github/scripts/publish_release.sh || true
           git rm -q qafila-app.zip
           cp -a /tmp/proj/.gitignore /tmp/proj/.metadata /tmp/proj/README.md /tmp/proj/analysis_options.yaml /tmp/proj/pubspec.yaml /tmp/proj/pubspec.lock .
@@ -35,9 +43,13 @@ jobs:
           git add -f android && git commit -m "feat: android [skip ci]" && git push origin HEAD:main
           cp -a /tmp/proj/test .
           git add test && git commit -m "test: tests [skip ci]" && git push origin HEAD:main
-          cp -a /tmp/proj/.github/. .github/
+          mkdir -p .github/scripts
+          cp -a /tmp/proj/.github/scripts/. .github/scripts/
           chmod +x .github/scripts/publish_release.sh || true
+          git add .github/scripts && git commit -m "ci: release script [skip ci]" && git push origin HEAD:main
+          cp -a /tmp/proj/.github/workflows/ci.yml /tmp/proj/.github/workflows/release.yml .github/workflows/
           git rm -q .github/workflows/bootstrap.yml
-          git add -A .github && git commit -m "ci: workflows and release scripts" && git push origin HEAD:main
+          git add -A .github/workflows && git commit -m "ci: workflows"
+          if git push origin HEAD:main; then echo "WORKFLOW_PUSH_OK"; else echo "WORKFLOW_PUSH_FAILED"; git reset --hard HEAD~1; fi
           git ls-files | sort
           echo "TRACKED=$(git ls-files | wc -l)"
