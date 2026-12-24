@@ -23,7 +23,7 @@ jobs:
           find /tmp/proj -type f | sort
           COUNT=$(find /tmp/proj -type f | wc -l)
           echo "FILE_COUNT=$COUNT"
-          test "$COUNT" -eq 43
+          test "$COUNT" -eq 42
           chmod +x /tmp/proj/android/gradlew /tmp/proj/.github/scripts/publish_release.sh || true
           git rm -q qafila-app.zip
           cp -a /tmp/proj/.gitignore /tmp/proj/.metadata /tmp/proj/README.md /tmp/proj/analysis_options.yaml /tmp/proj/pubspec.yaml /tmp/proj/pubspec.lock .
