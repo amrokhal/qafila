@@ -66,4 +66,10 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs "$APK"
 
       - name: Publish GitHub Release
-        run: bash .github/scripts/publish_release.sh "$VERSION"
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/qafila-v${VERSION}-arm64.apk"
+          (cd dist && sha256sum "qafila-v${VERSION}-arm64.apk" > SHA256SUMS.txt)
+          ls -lh dist
+          bash .github/scripts/publish_release.sh "v$VERSION" dist
